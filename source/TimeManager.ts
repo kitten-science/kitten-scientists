@@ -66,9 +66,8 @@ export class TimeManager {
 		builds: Partial<Record<TimeItem, TimeSettingsItem>> = this.settings
 			.buildings,
 	) {
-		const sectionTrigger = this.settings.trigger;
-
 		// Get the current metadata for all the referenced buildings.
+		const buildOrders: Partial<Record<TimeItem, TimeSettingsItem>> = {};
 		const metaData: Partial<
 			Record<
 				TimeItem,
@@ -80,11 +79,15 @@ export class TimeManager {
 				continue;
 			}
 
-			const buildMeta =
+			const buildMetaData =
 				build.variant === TimeItemVariant.Chronoforge
 					? this._host.game.time.getCFU(build.building as ChronoForgeUpgrade)
 					: this._host.game.time.getVSU(build.building as VoidSpaceUpgrade);
-			metaData[build.building] = mustExist(buildMeta);
+
+			// If the max allowed buildings have already been built, there is no need to request more.
+			if (-1 < build.max && build.max <= buildMetaData.val) {
+				continue;
+			}
 
 			const buildButton =
 				build.variant === TimeItemVariant.Chronoforge
@@ -104,8 +107,10 @@ export class TimeManager {
 						this._host.game.time.getVSU("usedCryochambers").val > 0;
 
 			const model = buildButton.model;
-			const buildingMetaData = mustExist(metaData[build.building]);
+			const buildingMetaData = mustExist(buildMetaData);
 			buildingMetaData.tHidden = !model.metadata.unlocked || !panelVisible;
+			metaData[build.building] = buildingMetaData;
+			buildOrders[build.building] = build;
 		}
 
 		const builder = (build: ConcreteBuild) => {
@@ -115,7 +120,13 @@ export class TimeManager {
 				build.count,
 			);
 		};
-		context.purchaseOrders.push({ builder, builds, metaData, sectionTrigger });
+		const sectionTrigger = this.settings.trigger;
+		context.purchaseOrders.push({
+			builder,
+			builds: buildOrders,
+			metaData,
+			sectionTrigger,
+		});
 	}
 
 	build(

@@ -60,9 +60,9 @@ export class SpaceManager implements Automation {
 		builds: Partial<Record<SpaceBuilding, SpaceBuildingSetting>> = this.settings
 			.buildings,
 	) {
-		const sectionTrigger = this.settings.trigger;
-
 		// Get the current metadata for all the referenced buildings.
+		const buildOrders: Partial<Record<SpaceBuilding, SpaceBuildingSetting>> =
+			{};
 		const metaData: Partial<
 			Record<SpaceBuilding, Required<UnsafeSpaceBuilding>>
 		> = {};
@@ -71,15 +71,27 @@ export class SpaceManager implements Automation {
 				continue;
 			}
 
-			metaData[build.building] = this._host.game.space.getBuilding(
-				build.building,
-			);
+			const buildMetaData = this._host.game.space.getBuilding(build.building);
+
+			// If the max allowed buildings have already been built, there is no need to request more.
+			if (-1 < build.max && build.max <= buildMetaData.val) {
+				continue;
+			}
+
+			metaData[build.building] = buildMetaData;
+			buildOrders[build.building] = build;
 		}
 
 		const builder = (build: ConcreteBuild) => {
 			this.build(build.id as SpaceBuilding, build.count);
 		};
-		context.purchaseOrders.push({ builder, builds, metaData, sectionTrigger });
+		const sectionTrigger = this.settings.trigger;
+		context.purchaseOrders.push({
+			builder,
+			builds: buildOrders,
+			metaData,
+			sectionTrigger,
+		});
 	}
 
 	autoUnlock(_context: FrameContext) {

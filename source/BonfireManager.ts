@@ -67,17 +67,26 @@ export class BonfireManager implements Automation {
 			.buildings,
 	) {
 		// Get the current metadata for all the referenced buildings.
+		const buildOrders: Partial<Record<BonfireItem, BonfireBuildingSetting>> =
+			{};
 		const metaData: Partial<Record<BonfireItem, Required<UnsafeBuilding>>> = {};
 		for (const build of Object.values(builds)) {
 			if (build.enabled === false) {
 				continue;
 			}
 
-			metaData[build.building] = this._host.game.bld.getBuildingExt(
+			const buildMetaData = this._host.game.bld.getBuildingExt(
 				(build.baseBuilding ?? build.building) as Building,
 			).meta as Required<UnsafeBuilding>;
+
+			// If the max allowed buildings have already been built, there is no need to request more.
+			if (-1 < build.max && build.max <= buildMetaData.val) {
+				continue;
+			}
+
+			metaData[build.building] = buildMetaData;
+			buildOrders[build.building] = build;
 		}
-		const sectionTrigger = this.settings.trigger;
 
 		const builder = (build: ConcreteBuild) => {
 			this.build(
@@ -86,7 +95,13 @@ export class BonfireManager implements Automation {
 				build.count,
 			);
 		};
-		context.purchaseOrders.push({ builder, builds, metaData, sectionTrigger });
+		const sectionTrigger = this.settings.trigger;
+		context.purchaseOrders.push({
+			builder,
+			builds: buildOrders,
+			metaData,
+			sectionTrigger,
+		});
 	}
 
 	autoUpgrade(context: FrameContext) {
