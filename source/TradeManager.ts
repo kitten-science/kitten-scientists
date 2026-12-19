@@ -157,6 +157,9 @@ export class TradeManager implements Automation {
 
 		// Now actually perform the calculated trades.
 		for (const [name, count] of tradeCountsOrdered.entries()) {
+			if (count === 0) {
+				continue;
+			}
 			this.trade(name, count);
 		}
 	}
