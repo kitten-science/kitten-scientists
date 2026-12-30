@@ -1,6 +1,6 @@
 import { difference } from "@oliversalzburg/js-utils/data/array.js";
 import { isNil, type Maybe } from "@oliversalzburg/js-utils/data/nil.js";
-import { consumeEntriesPedantic } from "../tools/Entries.js";
+import { consumeEntriesPedantic, objectEntries } from "../tools/Entries.js";
 import { cl } from "../tools/Log.js";
 import {
 	type FaithItem,
@@ -123,6 +123,9 @@ export class ReligionSettings extends SettingTrigger {
 				item,
 				UnicornItemVariant.OrderOfTheSun,
 			);
+			if (["apocripha", "solarRevolution", "transcendence"].includes(item)) {
+				items[item].max = 1;
+			}
 		}
 		for (const item of TranscendenceUpgrades) {
 			items[item] = new ReligionSettingsItem(
@@ -187,6 +190,14 @@ export class ReligionSettings extends SettingTrigger {
 				building.trigger = item?.trigger ?? building.trigger;
 			},
 		);
+
+		// Due to a bug, some of these items might exist with a max of 0,
+		// making the setting ineffective.
+		for (const [item, building] of objectEntries(this.buildings)) {
+			if (["apocripha", "solarRevolution", "transcendence"].includes(item)) {
+				building.max = 1;
+			}
+		}
 
 		this.bestUnicornBuilding.load(settings.bestUnicornBuilding);
 		this.sacrificeAlicorns.load(settings.sacrificeAlicorns);
