@@ -1173,14 +1173,9 @@ export const UnicornItems = [
 export type UnicornItem = (typeof UnicornItems)[number];
 
 export type ReligionItem =
-	| ReligionUpgrade
-	| TranscendenceUpgrade
-	| ZigguratUpgrade;
+	ReligionUpgrade | TranscendenceUpgrade | ZigguratUpgrade;
 export type ReligionAdditionItem =
-	| "adore"
-	| "autoPraise"
-	| "bestUnicornBuilding"
-	| "transcend";
+	"adore" | "autoPraise" | "bestUnicornBuilding" | "transcend";
 
 export const ReligionOptions = [
 	"sacrificeUnicorns",

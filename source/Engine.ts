@@ -133,8 +133,7 @@ export type EngineState = {
 export type SupportedLocale = "de-DE" | "en-US" | "he-IL" | "zh-CN";
 
 export type TranslatedString<TKittenGameLiteral extends `$${string}`> =
-	| keyof (typeof i18nData)["en-US"]
-	| TKittenGameLiteral;
+	keyof (typeof i18nData)["en-US"] | TKittenGameLiteral;
 
 export class Engine {
 	/**

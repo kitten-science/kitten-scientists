@@ -420,8 +420,7 @@ export type BuildingBtnController<
 };
 
 export type AllBuildingBtnOptions =
-	| UnsafeChallengeButtonOptions
-	| AllBuildingStackableBtnOptions;
+	UnsafeChallengeButtonOptions | AllBuildingStackableBtnOptions;
 
 export type BuildingBtn<
 	TOpts extends AllBuildingBtnOptions | unknown = unknown,
